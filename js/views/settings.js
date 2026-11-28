@@ -1,7 +1,7 @@
 /* Vue : réglages, sauvegarde, import/export */
 import * as store from '../store.js';
 import { isDateStr, todayStr, ageOn, myAgeAt } from '../stats.js';
-import { esc, icon, toast, confirmDialog, openSheet, closeSheet, plural, fmtDate } from '../ui.js';
+import { dateField, bindDateFields, esc, icon, toast, confirmDialog, openSheet, closeSheet, plural, fmtDate } from '../ui.js';
 import { applyTheme } from '../theme.js';
 
 export const APP_VERSION = '1.0.0';
@@ -26,7 +26,7 @@ export function render() {
       <label class="field"><span class="field-label">Mon prénom ou pseudo <em>(facultatif)</em></span>
         <input id="s-name" type="text" maxlength="40" value="${esc(s.playerName)}" placeholder="Moi" autocapitalize="words"></label>
       <label class="field"><span class="field-label">Date de naissance</span>
-        <input id="s-birth" type="date" value="${esc(s.birthDate)}" max="${todayStr()}"></label>
+        ${dateField({ id: 's-birth', value: s.birthDate, max: todayStr(), label: 'Date de naissance' })}</label>
       <label class="field"><span class="field-label">…ou mon âge <em>(si pas de date de naissance)</em></span>
         <input id="s-age" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="—" value="${s.age ?? ''}" ${s.birthDate ? 'disabled' : ''}></label>
       <p class="hint" id="age-now">${now !== null ? `Âge utilisé pour les comparaisons : <b>${now} ans</b>${s.birthDate ? ' (mis à jour automatiquement)' : ' (âge fixe)'}.` : 'Renseignez-le pour comparer avec l’âge de vos adversaires.'}</p>
@@ -85,6 +85,7 @@ function download(name, text) {
 export function mount(root, params, signal) {
   const $ = (sel) => root.querySelector(sel);
   if (!$('#s-name')) return;
+  bindDateFields(root, signal);
 
   /* Profil */
   const refreshAge = () => {

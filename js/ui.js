@@ -1,5 +1,5 @@
 /* ui.js — helpers d'interface : échappement, icônes, formats, toasts, feuilles modales */
-import { MIN_RELIABLE, parseDate } from './stats.js';
+import { MIN_RELIABLE, parseDate, isDateStr } from './stats.js';
 
 export const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -36,13 +36,13 @@ export function icon(name, size = 22) {
 }
 
 /* ---------- Formats ---------- */
-const fmtLong = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-const fmtShort = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' });
-const fmtShortY = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: '2-digit' });
+/* Dates affichées au format JJ/MM/AAAA (stockage interne en AAAA-MM-JJ) */
 const fmtWeek = new Intl.DateTimeFormat('fr-FR', { weekday: 'long' });
-export const fmtDate = (s) => fmtLong.format(parseDate(s));
-export const fmtDateShort = (s) => fmtShort.format(parseDate(s)).replace('.', '');
-export const fmtDateShortY = (s) => fmtShortY.format(parseDate(s)).replace('.', '');
+export const isoToFr = (s) => (typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) ? `${s.slice(8)}/${s.slice(5, 7)}/${s.slice(0, 4)}` : '');
+export const frToIso = (s) => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(s); return m ? `${m[3]}-${m[2]}-${m[1]}` : ''; };
+export const fmtDate = isoToFr;
+export const fmtDateShort = (s) => isoToFr(s).slice(0, 5);
+export const fmtDateShortY = isoToFr;
 export const fmtWeekday = (s) => fmtWeek.format(parseDate(s));
 const nf1 = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 });
 export const num1 = (v) => (v === null || v === undefined || Number.isNaN(v) ? '—' : nf1.format(v));
@@ -154,4 +154,48 @@ export function scoreText(sets) {
 export function formDots(list, n = 10) {
   const last = list.slice(-n);
   return `<div class="form-dots" aria-label="Derniers résultats">${last.map((m) => `<span class="dot ${m.win ? 'w' : 'l'}">${m.win ? 'V' : 'D'}</span>`).join('')}</div>`;
+}
+
+/* ---------- Champ date JJ/MM/AAAA (saisie au clavier + calendrier natif) ----------
+   Un <input type="hidden"> garde la valeur ISO sous le nom/id d'origine : le reste du code lit toujours « AAAA-MM-JJ ». */
+export function dateField({ name = '', id = '', value = '', max = '', min = '1900-01-01', attrs = '', label = 'Date' } = {}) {
+  const hid = `${name ? `name="${name}"` : ''} ${id ? `id="${id}"` : ''} ${attrs}`;
+  return `<div class="datefield" data-max="${max}" data-min="${min}">
+    <input type="text" class="date-text" inputmode="numeric" maxlength="10" placeholder="JJ/MM/AAAA" autocomplete="off" aria-label="${esc(label)}" value="${isoToFr(value)}">
+    <span class="date-pick" aria-hidden="false">${icon('calendar', 20)}<input type="date" class="date-native" tabindex="-1" aria-label="Ouvrir le calendrier" value="${value}" ${max ? `max="${max}"` : ''} min="${min}"></span>
+    <input type="hidden" ${hid} value="${value}">
+  </div>`;
+}
+export function bindDateFields(root, signal) {
+  const opts = signal ? { signal } : undefined;
+  root.querySelectorAll('.datefield').forEach((box) => {
+    const text = box.querySelector('.date-text'), nat = box.querySelector('.date-native'), hid = box.querySelector('input[type=hidden]');
+    const max = box.dataset.max, min = box.dataset.min;
+    const emit = (type) => hid.dispatchEvent(new Event(type, { bubbles: true }));
+    const apply = (iso, { change }) => {
+      const changed = hid.value !== iso;
+      hid.value = iso; nat.value = iso;
+      emit('input');
+      if (change && changed) emit('change');
+    };
+    text.addEventListener('input', () => {
+      const d = text.value.replace(/\D/g, '').slice(0, 8);
+      let v = d;
+      if (d.length > 4) v = `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}`;
+      else if (d.length > 2) v = `${d.slice(0, 2)}/${d.slice(2)}`;
+      text.value = v;
+      if (v === '') { text.classList.remove('invalid'); return apply('', { change: true }); }
+      if (v.length < 10) { text.classList.remove('invalid'); return apply('', { change: false }); }
+      const iso = frToIso(v);
+      const ok = iso && isDateStr(iso) && (!max || iso <= max) && (!min || iso >= min);
+      text.classList.toggle('invalid', !ok);
+      apply(ok ? iso : '', { change: ok });
+    }, opts);
+    text.addEventListener('focus', () => text.select(), opts);
+    nat.addEventListener('change', () => {
+      text.value = isoToFr(nat.value);
+      text.classList.remove('invalid');
+      apply(nat.value, { change: true });
+    }, opts);
+  });
 }

@@ -1,10 +1,10 @@
 /* Vues : amis (liste + fiche d'un ami). Totalement séparées de mes propres matchs. */
 import * as store from '../store.js';
 import { friendSummary, todayStr, isDateStr, validateSets, MIN_RELIABLE } from '../stats.js';
-import { esc, icon, emptyState, initials, pctText, num1, plural, streakShort, fmtDate, fmtDateShortY, openSheet, closeSheet, confirmDialog, toast, scoreText, reliabilityTag, tile, haptic } from '../ui.js';
+import { dateField, bindDateFields, esc, icon, emptyState, initials, pctText, num1, plural, streakShort, fmtDate, fmtDateShortY, openSheet, closeSheet, confirmDialog, toast, scoreText, reliabilityTag, tile, haptic } from '../ui.js';
 import { wlBar } from '../charts.js';
 import { setsFormHtml, bindSetsForm, categoryFieldHtml, bindCategoryField, tournamentFieldHtml, bindTournamentField, readTournament } from './shared.js';
-import { categories, normName } from '../stats.js';
+import { categories, normName, pct } from '../stats.js';
 
 const hue = (name) => { let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 export const avatar = (name, size = 44) => `<span class="avatar" style="width:${size}px;height:${size}px;--h:${hue(name)}">${esc(initials(name))}</span>`;
@@ -78,6 +78,20 @@ function friendMatchRow(m) {
 }
 
 /* ---------- Fiche d'un ami ---------- */
+function tournamentCards(friendId, s) {
+  const ts = store.get().tournaments.filter((t) => s.list.some((m) => m.tournamentId === t.id));
+  return ts.map((t) => {
+    const l = s.list.filter((m) => m.tournamentId === t.id);
+    const w = l.filter((m) => m.win).length;
+    const info = t.sessions.map((x) => {
+      const sl = l.filter((m) => m.tournamentSession === x.n);
+      const sw = sl.filter((m) => m.win).length;
+      return `<div class="kv"><span>Séance ${x.n}${x.done ? ' ✓' : ''}</span><b>${sl.length ? `${sw} V – ${sl.length - sw} D` : '—'}</b></div>`;
+    }).join('');
+    return `<div class="card t-card-friend"><div class="card-title"><h2>🏆 ${esc(t.name)} ${t.year}</h2><a class="link" href="#/tournament">Voir ${icon('right', 16)}</a></div>
+      <div class="kv"><span>Bilan dans le tournoi</span><b>${w} V – ${l.length - w} D · ${pctText(pct(w, l.length))}</b></div>${wlBar(w, l.length - w)}${info}</div>`;
+  }).join('');
+}
 const NONE = '__none__';
 let catFilter = 'all';
 let lastFriend = null;
@@ -113,6 +127,7 @@ export const detail = {
         ${s.withScore ? `<div class="kv"><span>Sets (matchs avec score)</span><b>${s.setsW} – ${s.setsL}</b></div>` : ''}
         <p class="muted small mt">Les résultats sans score comptent pour les victoires, défaites et points ; ils sont exclus des statistiques de sets.</p>
       </div>` : ''}
+      ${tournamentCards(f.id, s)}
       <button class="btn btn-primary btn-lg btn-block" id="add-fm">${icon('plus', 20)} Ajouter un résultat</button>
       ${s.n ? `${cats.length ? `<div class="chips"><button type="button" class="chip-btn ${catFilter === 'all' ? 'on' : ''}" data-catf="all">Tous</button>${cats.map((c) => `<button type="button" class="chip-btn ${catFilter === c.key ? 'on' : ''}" data-catf="${esc(c.key)}">${esc(c.name)} (${c.n})</button>`).join('')}<button type="button" class="chip-btn ${catFilter === NONE ? 'on' : ''}" data-catf="${NONE}">Sans catégorie</button></div>` : ''}
       <div class="section-head"><h2>Historique</h2><span class="muted small"><span class="legend-dot solid"></span>avec score <span class="legend-dot dashed"></span>sans score</span></div>
@@ -151,7 +166,7 @@ function friendMatchSheet(friend, existing) {
         <label class="r-loss"><input type="radio" name="result" value="loss" ${m.result === 'loss' ? 'checked' : ''}><span>Défaite</span></label>
       </div>
       <div class="grid2">
-        <label class="field"><span class="field-label">Date</span><input type="date" name="date" value="${m.date}" max="${todayStr()}" required></label>
+        <label class="field"><span class="field-label">Date</span>${dateField({ name: 'date', value: m.date, max: todayStr() })}</label>
         <label class="field"><span class="field-label">Adversaire <em>(facultatif)</em></span><input type="text" name="opponent" maxlength="60" value="${esc(m.opponent || '')}" placeholder="Nom"></label>
       </div>
       ${categoryFieldHtml(m.category || '')}
@@ -178,6 +193,7 @@ function friendMatchSheet(friend, existing) {
       const radios = [...form.querySelectorAll('[name=result]')];
       let last = null;
       const sets = bindSetsForm(p, { optional: true, strict, onChange: (v) => { last = v; check(); } });
+      bindDateFields(p);
       const catInput = bindCategoryField(p);
       bindTournamentField(p, { categoryInput: catInput, getDate: () => form.date.value });
 

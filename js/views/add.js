@@ -1,7 +1,7 @@
 /* Vue : ajouter / modifier un match */
 import * as store from '../store.js';
 import { todayStr, isDateStr, normName, myAgeAt, analyze, categories, DEFAULT_CATEGORIES } from '../stats.js';
-import { esc, icon, toast, haptic } from '../ui.js';
+import { esc, icon, toast, haptic, dateField, bindDateFields } from '../ui.js';
 import { setsFormHtml, bindSetsForm, categoryFieldHtml, bindCategoryField, tournamentFieldHtml, bindTournamentField, readTournament } from './shared.js';
 import { takePreset } from '../preset.js';
 
@@ -32,7 +32,7 @@ export function render({ id }) {
         </label>
         <div class="grid2">
           <label class="field"><span class="field-label">Date</span>
-            <input name="date" type="date" value="${m.date}" max="${todayStr()}" required></label>
+            ${dateField({ name: 'date', value: m.date, max: todayStr() })}</label>
           <label class="field"><span class="field-label">Âge adversaire</span>
             <input name="opponentAge" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="Facultatif" value="${Number.isFinite(m.opponentAge) ? m.opponentAge : ''}"></label>
         </div>
@@ -111,6 +111,7 @@ export function mount(root, { id }, signal) {
     return problems.length === 0;
   }
 
+  bindDateFields(root, signal);
   const catInput = bindCategoryField(root, signal);
   bindTournamentField(root, { categoryInput: catInput, getDate: () => form.querySelector('[name=date]').value, signal });
   form.addEventListener('input', check, { signal });

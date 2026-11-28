@@ -1,7 +1,7 @@
 /* Vue : tournoi (éditions, séances, classement, matchs) */
 import * as store from '../store.js';
 import { prepare, summary, friendSummary, sessionInfo, MIN_RELIABLE, todayStr, isDateStr } from '../stats.js';
-import { esc, icon, emptyState, tile, pctText, num1, plural, fmtDate, fmtDateShort, openSheet, closeSheet, confirmDialog, toast, haptic } from '../ui.js';
+import { dateField, bindDateFields, esc, icon, emptyState, tile, pctText, num1, plural, fmtDate, fmtDateShort, openSheet, closeSheet, confirmDialog, toast, haptic } from '../ui.js';
 import { wlBar } from '../charts.js';
 import { matchCard } from './shared.js';
 import { avatar } from './friends.js';
@@ -161,7 +161,7 @@ function tournamentSheet(t) {
   const base = t || { name: 'Tournoi', year: new Date().getFullYear(), sessions: [{ n: 1, done: true }, { n: 2, done: false }, { n: 3, done: false }] };
   let sessions = base.sessions.map((s) => ({ ...s }));
   const rows = () => sessions.map((s, i) => `<div class="sess-row" data-i="${i}"><span class="sr-n">S${i + 1}</span>
-      <input type="date" data-date value="${s.date || ''}" aria-label="Date de la séance ${i + 1}">
+      ${dateField({ attrs: 'data-date', value: s.date || '', label: `Date de la séance ${i + 1}` })}
       <label class="sr-done"><input type="checkbox" data-done ${s.done ? 'checked' : ''}><span>Terminée</span></label></div>`).join('');
   openSheet(`<h3 class="sheet-title">${editing ? 'Modifier le tournoi' : 'Nouveau tournoi'}</h3>
     <form id="t-form" class="stack" autocomplete="off" novalidate>
@@ -179,6 +179,7 @@ function tournamentSheet(t) {
       const form = p.querySelector('#t-form');
       const box = p.querySelector('#sess-rows');
       const hint = p.querySelector('#t-hint');
+      bindDateFields(p);
       const sync = () => { sessions = [...box.querySelectorAll('.sess-row')].map((r, i) => ({ n: i + 1, date: r.querySelector('[data-date]').value || undefined, done: r.querySelector('[data-done]').checked })); };
       box.addEventListener('change', sync);
       form.count.addEventListener('change', () => {
@@ -187,6 +188,7 @@ function tournamentSheet(t) {
         while (sessions.length < n) sessions.push({ n: sessions.length + 1, done: false });
         sessions = sessions.slice(0, n).map((s, i) => ({ ...s, n: i + 1 }));
         box.innerHTML = rows();
+        bindDateFields(box);
       });
       form.addEventListener('submit', (e) => {
         e.preventDefault();

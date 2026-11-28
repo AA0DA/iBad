@@ -1,7 +1,7 @@
 /* Vues : historique de mes matchs + fiche détaillée */
 import * as store from '../store.js';
 import { prepare, summary, normName, myAgeAt, opponents, filterByPeriod, todayStr, streaks, categories, filterByCategory, NO_CAT } from '../stats.js';
-import { esc, icon, emptyState, fmtDate, fmtWeekday, pctText, plural, confirmDialog, toast, scoreText, num1 } from '../ui.js';
+import { dateField, bindDateFields, esc, icon, emptyState, fmtDate, fmtWeekday, pctText, plural, confirmDialog, toast, scoreText, num1 } from '../ui.js';
 import { matchCard } from './shared.js';
 import { wlBar } from '../charts.js';
 
@@ -49,8 +49,8 @@ export function render() {
       ${cats.length ? `<label class="field compact"><span class="field-label">Catégorie</span>
         <select id="f-cat"><option value="all">Toutes les catégories</option>${cats.map((c) => `<option value="${esc(c.key)}" ${F.cat === c.key ? 'selected' : ''}>${esc(c.name)} (${c.n})</option>`).join('')}<option value="${NO_CAT}" ${F.cat === NO_CAT ? 'selected' : ''}>Sans catégorie</option></select></label>` : ''}
       <div class="grid2" id="custom-dates" ${F.period === 'custom' ? '' : 'hidden'}>
-        <label class="field compact"><span class="field-label">Du</span><input type="date" id="f-from" value="${F.from}" max="${todayStr()}"></label>
-        <label class="field compact"><span class="field-label">Au</span><input type="date" id="f-to" value="${F.to}" max="${todayStr()}"></label>
+        <label class="field compact"><span class="field-label">Du</span>${dateField({ id: 'f-from', value: F.from, max: todayStr() })}</label>
+        <label class="field compact"><span class="field-label">Au</span>${dateField({ id: 'f-to', value: F.to, max: todayStr() })}</label>
       </div>
     </div>
     <div class="list-meta"><span id="list-count"></span><button class="link-btn" id="order-btn"></button></div>
@@ -62,6 +62,7 @@ export function render() {
 export function mount(root, params, signal) {
   if (!root.querySelector('#list')) return;
   const all = prepare(store.get().matches);
+  bindDateFields(root, signal);
   const listEl = root.querySelector('#list');
   const more = root.querySelector('#more');
 

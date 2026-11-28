@@ -127,7 +127,7 @@ export function bindCategoryField(root, signal) {
 
 export function tournamentFieldHtml(value = '', session = null) {
   const ts = store.get().tournaments;
-  if (!ts.length) return '';
+  if (!ts.length) return `<div class="field tournament-field"><span class="field-label">Tournoi <em>(facultatif)</em></span><a class="btn btn-ghost btn-sm" href="#/tournament">🏆 Créer un tournoi (ex. édition 2026)</a></div>`;
   const t = ts.find((x) => x.id === value);
   return `<div class="field tournament-field"><span class="field-label">Tournoi <em>(facultatif)</em></span>
     <select name="tournamentId"><option value="">Aucun</option>${ts.map((x) => `<option value="${x.id}" ${x.id === value ? 'selected' : ''}>🏆 ${esc(x.name)} ${x.year}</option>`).join('')}</select>
