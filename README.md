@@ -19,7 +19,7 @@ Application web installable (PWA) pour suivre vos matchs, vos statistiques et ce
 
 ## Déploiement sur GitHub Pages
 
-1. Fusionnez la branche de travail dans `main` (ou choisissez directement cette branche ci-dessous).
+1. Le code doit être sur la branche `main`.
 2. Dépôt GitHub → **Settings → Pages → Build and deployment → Deploy from a branch** → branche `main`, dossier `/ (root)`.
 3. L'application est servie sur `https://<utilisateur>.github.io/<depot>/`. Tous les chemins sont relatifs : aucun réglage supplémentaire.
 
