@@ -23,7 +23,7 @@ export const list = {
         <span class="rc-ic">🏆</span><span class="rc-txt"><b>Classements & défis</b><small>Comparer mes amis et moi</small></span>${icon('right', 18)}
       </a>
       <div class="stack-sm">${rows.map(({ f, s }) => `
-        <a class="card friend-card" href="#/friend/${f.id}">
+        <a class="card friend-card" href="#/friend/${esc(f.id)}">
           ${avatar(f.name)}
           <div class="fc-main">
             <div class="fc-top"><b>${esc(f.name)}</b><span class="muted small">${s.n ? `${s.w} V – ${s.l} D` : 'Aucun match'}</span></div>
@@ -56,7 +56,7 @@ function friendNameSheet(friend) {
         const dup = store.get().friends.find((f) => f.name.toLowerCase() === name.toLowerCase() && (!friend || f.id !== friend.id));
         if (dup) { toast('Un ami porte déjà ce nom', { kind: 'loss' }); return; }
         if (friend) { store.renameFriend(friend.id, name); toast('Ami renommé'); closeSheet(); }
-        else { const f = store.addFriend(name); closeSheet(); toast(`${name} ajouté`); location.hash = `#/friend/${f.id}`; }
+        else { const f = store.addFriend(name); closeSheet(); toast(`${name} ajouté`); location.hash = `#/friend/${encodeURIComponent(f.id)}`; }
       });
     },
   });
@@ -65,7 +65,7 @@ function friendNameSheet(friend) {
 /* ---------- Carte d'un match d'ami (distinction avec / sans score) ---------- */
 function friendMatchRow(m) {
   const win = m.win;
-  return `<button class="fm ${win ? 'win' : 'loss'} ${m.hasScore ? 'scored' : 'unscored'}" data-edit-fm="${m.id}">
+  return `<button class="fm ${win ? 'win' : 'loss'} ${m.hasScore ? 'scored' : 'unscored'}" data-edit-fm="${esc(m.id)}">
     <div class="mc-badge">${win ? 'V' : 'D'}</div>
     <div class="mc-main">
       <div class="mc-top"><b>${win ? 'Victoire' : 'Défaite'}</b>${m.tournamentId ? `<span class="chip chip-trophy">🏆${m.tournamentSession ? ' S' + m.tournamentSession : ''}</span>` : m.category ? `<span class="chip chip-cat">${esc(m.category)}</span>` : ''}${m.opponent ? `<span class="muted"> contre ${esc(m.opponent)}</span>` : ''}</div>

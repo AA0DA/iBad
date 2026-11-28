@@ -168,7 +168,7 @@ export const detail = {
         <div class="kv"><span>Bilan</span><b>${hs.w} V – ${hs.l} D (${pctText(hs.winPct)})</b></div>${wlBar(hs.w, hs.l)}
         <div class="stack-sm mt">${[...h2h].reverse().filter((x) => x.id !== id).slice(0, 4).map((x) => matchCard(x)).join('')}</div></div>` : ''}
       <div class="detail-actions">
-        <a class="btn btn-ghost" href="#/add/${m.id}">${icon('edit', 18)} Modifier</a>
+        <a class="btn btn-ghost" href="#/add/${esc(m.id)}">${icon('edit', 18)} Modifier</a>
         <button class="btn btn-danger-ghost" id="del">${icon('trash', 18)} Supprimer</button>
       </div>
     </section>`;
