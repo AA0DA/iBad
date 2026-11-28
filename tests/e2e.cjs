@@ -59,10 +59,12 @@ const ok = (m) => console.log('  ✓ ' + m);
   await p.locator('.set-row[data-set="2"] [data-side=me]').fill(''); await p.locator('.set-row[data-set="2"] [data-side=opp]').fill('');
   assert(await save.isEnabled());
   await p.fill('[name=opponentAge]', '41');
+  await p.click('[data-cat=Tournoi]');
+  assert.equal(await p.inputValue('[name=category]'), 'Tournoi'); ok('catégorie choisie via pastille');
   await shot('add-filled');
   await save.click(); await p.waitForSelector('.hero');
   let d = await data();
-  assert.equal(d.matches.length, 1); assert.equal(d.matches[0].opponentAge, 41); assert.equal(d.matches[0].sets.length, 2);
+  assert.equal(d.matches.length, 1); assert.equal(d.matches[0].opponentAge, 41); assert.equal(d.matches[0].category, 'Tournoi'); assert.equal(d.matches[0].sets.length, 2);
   assert(!('result' in d.matches[0])); ok('match enregistré (persisté dans localStorage)');
   assert((await text()).includes('100'), 'win% 100'); ok('accueil mis à jour');
 
@@ -110,6 +112,10 @@ const ok = (m) => console.log('  ✓ ' + m);
 
   console.log('5. Historique');
   await go('#/history');
+  await p.selectOption('#f-cat', 'tournoi');
+  assert.equal(await p.locator('.match-card').count(), 1); assert((await p.locator('.chip-cat').first().innerText()) === 'Tournoi'); ok('filtre par catégorie (Tournoi → 1 match)');
+  await p.selectOption('#f-cat', '__none__');
+  assert.equal(await p.locator('.match-card').count(), 40); await p.selectOption('#f-cat', 'all');
   const cards = () => p.locator('.match-card').count();
   assert.equal(await cards(), 40); ok('pagination (40 cartes sur 301)');
   await p.click('#more'); assert.equal(await cards(), 80);
@@ -159,6 +165,9 @@ const ok = (m) => console.log('  ✓ ' + m);
   const dbl = ms.filter((m) => m.type === 'double').length;
   assert((await text()).includes(String(dbl))); ok('filtre double : ' + dbl + ' matchs');
   await p.click('[data-f=type][data-v=all]');
+  await p.click('[data-f=cat][data-v=tournoi]'); await p.waitForTimeout(100);
+  assert((await text()).includes('1 match') || (await text()).includes('100')); ok('stats filtrées sur la catégorie Tournoi');
+  await p.click('[data-f=cat][data-v=all]');
 
   console.log('8. Amis : saisie sans score, séparation des données');
   await go('#/friends');

@@ -5,7 +5,7 @@
    {
      app: 'ibad', schema: 1,
      settings: { theme, playerName, birthDate, age, strictScore },
-     matches:       [{ id, date, opponent, partner?, type:'single'|'double',
+     matches:       [{ id, date, opponent, partner?, category?, type:'single'|'double',
                        opponentAge?, sets:[{me,opp}], notes?, createdAt, updatedAt }],
      friends:       [{ id, name, createdAt }],
      friendMatches: [{ id, friendId, date, result:'win'|'loss', opponent?,
@@ -180,7 +180,7 @@ export function normalize(input) {
     if (!v.ok) { dropped.matches++; continue; }
     const oa = num(m.opponentAge);
     base.matches.push({
-      id: freshId(m.id), date: m.date, opponent: str(m.opponent, 60), partner: str(m.partner, 60) || undefined,
+      id: freshId(m.id), date: m.date, opponent: str(m.opponent, 60), partner: str(m.partner, 60) || undefined, category: str(m.category, 40) || undefined,
       type: m.type === 'double' ? 'double' : 'single',
       opponentAge: oa !== null && oa > 0 && oa < 120 ? Math.round(oa) : undefined,
       sets: v.sets, notes: str(m.notes, 1000) || undefined,

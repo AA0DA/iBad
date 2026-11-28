@@ -1,6 +1,6 @@
 /* Vue : ajouter / modifier un match */
 import * as store from '../store.js';
-import { todayStr, isDateStr, normName, myAgeAt, analyze } from '../stats.js';
+import { todayStr, isDateStr, normName, myAgeAt, analyze, categories, DEFAULT_CATEGORIES } from '../stats.js';
 import { esc, icon, toast, haptic } from '../ui.js';
 import { setsFormHtml, bindSetsForm } from './shared.js';
 
@@ -10,6 +10,8 @@ export function render({ id }) {
   if (id && !editing) return `<section class="page"><div class="card empty"><h3>Match introuvable</h3><a class="btn btn-primary" href="#/history">Retour à l'historique</a></div></section>`;
   const m = editing || { type: 'single', date: todayStr(), opponent: '', sets: [] };
   const names = [...new Map(s.matches.map((x) => [normName(x.opponent), x.opponent])).values()].sort((a, b) => a.localeCompare(b, 'fr'));
+  const cats = categories(s.matches).map((c) => c.name);
+  const suggestions = [...new Map([...DEFAULT_CATEGORIES, ...cats].map((c) => [normName(c), c])).values()];
   return `<section class="page">
     <header class="page-head">
       <a class="icon-btn" href="${editing ? '#/match/' + editing.id : '#/home'}" aria-label="Retour">${icon('back')}</a>
@@ -35,6 +37,10 @@ export function render({ id }) {
             <input name="opponentAge" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="Facultatif" value="${Number.isFinite(m.opponentAge) ? m.opponentAge : ''}"></label>
         </div>
         <div id="age-hint" class="hint"></div>
+        <div class="field"><span class="field-label">Catégorie <em>(facultatif)</em></span>
+          <input name="category" type="text" maxlength="40" placeholder="Tournoi, entraînement…" value="${esc(m.category || '')}" autocomplete="off">
+          <div class="chips cat-chips" id="cat-chips">${suggestions.map((c) => `<button type="button" class="chip-btn" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+        </div>
       </div>
 
       <div class="card stack">
@@ -107,6 +113,16 @@ export function mount(root, { id }, signal) {
     return problems.length === 0;
   }
 
+  const catInput = form.querySelector('[name=category]');
+  const syncChips = () => root.querySelectorAll('[data-cat]').forEach((b) => b.classList.toggle('on', normName(b.dataset.cat) === normName(catInput.value)));
+  root.querySelector('#cat-chips').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-cat]');
+    if (!b) return;
+    catInput.value = normName(catInput.value) === normName(b.dataset.cat) ? '' : b.dataset.cat;
+    syncChips();
+  }, { signal });
+  catInput.addEventListener('input', syncChips, { signal });
+  syncChips();
   form.addEventListener('input', check, { signal });
   form.addEventListener('change', (e) => {
     if (e.target.name === 'type') {
@@ -127,6 +143,7 @@ export function mount(root, { id }, signal) {
     const type = f.get('type') === 'double' ? 'double' : 'single';
     const data = {
       date, opponent, type, sets: v.sets,
+      category: String(f.get('category') || '').trim() || undefined,
       partner: type === 'double' ? String(f.get('partner') || '').trim() || undefined : undefined,
       opponentAge: age === null ? undefined : age,
       notes: String(f.get('notes') || '').trim() || undefined,

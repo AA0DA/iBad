@@ -1,7 +1,7 @@
 /* Service worker — fonctionnement hors ligne (précache de l'application).
    Tous les chemins sont RELATIFS : compatible avec GitHub Pages (https://user.github.io/depot/).
    Incrémenter VERSION à chaque déploiement pour forcer la mise à jour du cache. */
-const VERSION = 'ibad-v1.0.2';
+const VERSION = 'ibad-v1.0.3';
 const ASSETS = [
   './', './index.html', './manifest.json',
   './css/styles.css',

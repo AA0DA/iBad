@@ -137,3 +137,18 @@ test('filtre période', () => {
   assert.equal(S.filterByPeriod(list, '30d', '2026-02-20').length, 3);
   assert.equal(S.filterByPeriod(list, 'all').length, 5);
 });
+
+test('catégories : regroupement et filtre', () => {
+  const l = S.prepare([
+    mk('1', '2026-03-06', 'A', [[15, 1], [15, 1]], { category: 'Tournoi' }),
+    mk('2', '2026-03-13', 'B', [[15, 1], [15, 1]], { category: ' tournoi ' }),
+    mk('3', '2026-03-20', 'C', [[15, 1], [15, 1]], { category: 'Entraînement' }),
+    mk('4', '2026-03-27', 'D', [[15, 1], [15, 1]]),
+  ]);
+  const c = S.categories(l);
+  assert.equal(c.length, 2); assert.equal(c.find((x) => x.key === 'tournoi').n, 2);
+  assert.equal(S.filterByCategory(l, 'tournoi').length, 2);
+  assert.equal(S.filterByCategory(l, 'entrainement').length, 1);
+  assert.equal(S.filterByCategory(l, S.NO_CAT).length, 1);
+  assert.equal(S.filterByCategory(l, 'all').length, 4);
+});

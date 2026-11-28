@@ -1,17 +1,17 @@
 /* Vue : statistiques avancées */
 import * as store from '../store.js';
-import { prepare, summary, monthly, monthLabel, opponentRankings, ageAnalysis, filterByPeriod, MIN_RELIABLE, myAgeAt, todayStr } from '../stats.js';
+import { prepare, summary, monthly, monthLabel, opponentRankings, ageAnalysis, filterByPeriod, categories, filterByCategory, NO_CAT, MIN_RELIABLE, myAgeAt, todayStr } from '../stats.js';
 import { esc, icon, tile, pctText, num1, plural, emptyState, reliabilityTag, streakShort, fmtDateShortY } from '../ui.js';
 import { colBars, wlBar, donut } from '../charts.js';
 
-const F = { type: 'all', period: 'all' };
+const F = { type: 'all', period: 'all', cat: 'all' };
 
 function filtered() {
   let l = prepare(store.get().matches);
   if (F.type !== 'all') l = l.filter((m) => m.type === F.type);
-  return filterByPeriod(l, F.period);
+  return filterByCategory(filterByPeriod(l, F.period), F.cat);
 }
-const chip = (g, v, label) => `<button type="button" class="chip-btn ${F[g] === v ? 'on' : ''}" data-f="${g}" data-v="${v}">${label}</button>`;
+const chip = (g, v, label) => `<button type="button" class="chip-btn ${F[g] === v ? 'on' : ''}" data-f="${g}" data-v="${esc(v)}">${label}</button>`;
 const val = (v, suffix = '') => (v === null || v === undefined ? '—' : v + suffix);
 
 function bilanRow(label, b, extra = '') {
@@ -37,6 +37,7 @@ export function render() {
     <header class="page-head"><h1>Statistiques</h1></header>
     <div class="filters">
       <div class="chips">${chip('type', 'all', 'Tous')}${chip('type', 'single', 'Simple')}${chip('type', 'double', 'Double')}</div>
+      ${(() => { const cs = categories(store.get().matches); return cs.length ? `<div class="chips">${chip('cat', 'all', 'Toutes catégories')}${cs.map((c) => chip('cat', c.key, esc(c.name))).join('')}${chip('cat', NO_CAT, 'Sans catégorie')}</div>` : ''; })()}
       <div class="chips">${chip('period', 'all', 'Tout')}${chip('period', 'year', 'Cette année')}${chip('period', '90d', '3 mois')}${chip('period', '30d', '30 jours')}</div>
     </div>
     <div id="stats-body"></div>

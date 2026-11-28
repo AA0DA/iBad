@@ -90,7 +90,7 @@ export function matchCard(m, { link = true } = {}) {
   return `<${tag} class="match-card ${win ? 'win' : 'loss'}" ${href}>
     <div class="mc-badge">${win ? 'V' : 'D'}</div>
     <div class="mc-main">
-      <div class="mc-top"><b class="mc-opp">${esc(m.opponent)}</b>${m.type === 'double' ? '<span class="chip">Double</span>' : ''}</div>
+      <div class="mc-top"><b class="mc-opp">${esc(m.opponent)}</b>${m.type === 'double' ? '<span class="chip">Double</span>' : ''}${m.category ? `<span class="chip chip-cat">${esc(m.category)}</span>` : ''}</div>
       <div class="mc-sub">${fmtDateShortY(m.date)}${Number.isFinite(m.opponentAge) ? ` · ${m.opponentAge} ans` : ''}</div>
       <div class="mc-sets">${m.sets.map((s) => `<span class="${s.me > s.opp ? 'sw' : 'sl'}">${s.me}-${s.opp}</span>`).join('')}</div>
     </div>

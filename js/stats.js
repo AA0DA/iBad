@@ -434,6 +434,25 @@ export function records(list, settings) {
   return { summary: s, bigMargin, longestSet, mostPts, oldestBeaten, busiest, bestMonth, favouriteVictim: opp && opp.w > 0 ? opp : null };
 }
 
+/* ---------- Catégories (tournoi, entraînement…) ---------- */
+export const DEFAULT_CATEGORIES = ['Tournoi', 'Entraînement', 'Amical'];
+export const NO_CAT = '__none__';
+export function categories(list) {
+  const map = new Map();
+  for (const m of list) {
+    const key = normName(m.category);
+    if (!key) continue;
+    if (!map.has(key)) map.set(key, { key, name: m.category, n: 0 });
+    const c = map.get(key); c.n++; c.name = m.category;
+  }
+  return [...map.values()].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+}
+export function filterByCategory(list, cat) {
+  if (!cat || cat === 'all') return list;
+  if (cat === NO_CAT) return list.filter((m) => !normName(m.category));
+  return list.filter((m) => normName(m.category) === cat);
+}
+
 /* ---------- Filtrage ---------- */
 export function filterByPeriod(list, period, today = todayStr()) {
   if (!period || period === 'all') return list;

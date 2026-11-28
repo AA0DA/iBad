@@ -1,12 +1,12 @@
 /* Vues : historique de mes matchs + fiche détaillée */
 import * as store from '../store.js';
-import { prepare, summary, normName, myAgeAt, opponents, filterByPeriod, todayStr, streaks } from '../stats.js';
+import { prepare, summary, normName, myAgeAt, opponents, filterByPeriod, todayStr, streaks, categories, filterByCategory, NO_CAT } from '../stats.js';
 import { esc, icon, emptyState, fmtDate, fmtWeekday, pctText, plural, confirmDialog, toast, scoreText, num1 } from '../ui.js';
 import { matchCard } from './shared.js';
 import { wlBar } from '../charts.js';
 
 const PAGE = 40;
-const F = { q: '', res: 'all', type: 'all', period: 'all', opp: 'all', from: '', to: '', order: 'desc', shown: PAGE };
+const F = { q: '', res: 'all', type: 'all', period: 'all', opp: 'all', cat: 'all', from: '', to: '', order: 'desc', shown: PAGE };
 
 function apply(list) {
   let l = list;
@@ -14,6 +14,7 @@ function apply(list) {
   if (q) l = l.filter((m) => normName(m.opponent).includes(q) || normName(m.partner).includes(q) || normName(m.notes).includes(q));
   if (F.res !== 'all') l = l.filter((m) => (F.res === 'win') === m.win);
   if (F.type !== 'all') l = l.filter((m) => m.type === F.type);
+  l = filterByCategory(l, F.cat);
   if (F.opp !== 'all') l = l.filter((m) => normName(m.opponent) === F.opp);
   if (F.period === 'custom') {
     if (F.from) l = l.filter((m) => m.date >= F.from);
@@ -29,6 +30,7 @@ export function render() {
     return `<section class="page"><header class="page-head"><h1>Historique</h1></header>
       ${emptyState({ emoji: '📚', title: 'Aucun match enregistré', text: 'Vos matchs apparaîtront ici, du plus récent au plus ancien.', ctaHref: '#/add', ctaLabel: 'Ajouter un match' })}</section>`;
   }
+  const cats = categories(all);
   const opps = [...opponents(all)].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
   return `<section class="page">
     <header class="page-head"><h1>Historique</h1><span class="muted">${plural(all.length, 'match', 'matchs')}</span></header>
@@ -44,6 +46,8 @@ export function render() {
         <label class="field compact"><span class="field-label">Adversaire</span>
           <select id="f-opp"><option value="all">Tous</option>${opps.map((o) => `<option value="${esc(o.key)}" ${F.opp === o.key ? 'selected' : ''}>${esc(o.name)} (${o.n})</option>`).join('')}</select></label>
       </div>
+      ${cats.length ? `<label class="field compact"><span class="field-label">Catégorie</span>
+        <select id="f-cat"><option value="all">Toutes les catégories</option>${cats.map((c) => `<option value="${esc(c.key)}" ${F.cat === c.key ? 'selected' : ''}>${esc(c.name)} (${c.n})</option>`).join('')}<option value="${NO_CAT}" ${F.cat === NO_CAT ? 'selected' : ''}>Sans catégorie</option></select></label>` : ''}
       <div class="grid2" id="custom-dates" ${F.period === 'custom' ? '' : 'hidden'}>
         <label class="field compact"><span class="field-label">Du</span><input type="date" id="f-from" value="${F.from}" max="${todayStr()}"></label>
         <label class="field compact"><span class="field-label">Au</span><input type="date" id="f-to" value="${F.to}" max="${todayStr()}"></label>
@@ -88,7 +92,7 @@ export function mount(root, params, signal) {
     more.hidden = page.length >= l.length;
     more.textContent = `Afficher plus (${l.length - page.length} restants)`;
   }
-  const resetFilters = () => { Object.assign(F, { q: '', res: 'all', type: 'all', period: 'all', opp: 'all', from: '', to: '', shown: PAGE }); rerender(); };
+  const resetFilters = () => { Object.assign(F, { q: '', res: 'all', type: 'all', period: 'all', opp: 'all', cat: 'all', from: '', to: '', shown: PAGE }); rerender(); };
   const rerender = () => { root.innerHTML = render(); mount(root, params, signal); };
 
   root.querySelector('#q').addEventListener('input', (e) => { F.q = e.target.value; F.shown = PAGE; draw(); }, { signal });
@@ -108,6 +112,8 @@ export function mount(root, params, signal) {
     root.querySelector('#custom-dates').hidden = F.period !== 'custom';
     draw();
   }, { signal });
+  const fcat = root.querySelector('#f-cat');
+  if (fcat) fcat.addEventListener('change', (e) => { F.cat = e.target.value; F.shown = PAGE; draw(); }, { signal });
   root.querySelector('#f-opp').addEventListener('change', (e) => { F.opp = e.target.value; F.shown = PAGE; draw(); }, { signal });
   root.querySelector('#f-from').addEventListener('change', (e) => { F.from = e.target.value; draw(); }, { signal });
   root.querySelector('#f-to').addEventListener('change', (e) => { F.to = e.target.value; draw(); }, { signal });
@@ -152,6 +158,7 @@ export const detail = {
       <div class="card">
         <h2 class="card-h">Informations</h2>
         <div class="kv"><span>Type</span><b>${m.type === 'double' ? 'Double' : 'Simple'}</b></div>
+        ${m.category ? `<div class="kv"><span>Catégorie</span><b>${esc(m.category)}</b></div>` : ''}
         ${m.partner ? `<div class="kv"><span>Partenaire</span><b>${esc(m.partner)}</b></div>` : ''}
         <div class="kv"><span>Âge de l'adversaire</span><b>${ageLine ? esc(ageLine) : 'Non renseigné'}</b></div>
         ${m.notes ? `<div class="notes"><span class="muted small">Notes</span><p>${esc(m.notes).replace(/\n/g, '<br>')}</p></div>` : ''}
