@@ -3,7 +3,8 @@ import * as store from '../store.js';
 import { friendSummary, todayStr, isDateStr, validateSets, MIN_RELIABLE } from '../stats.js';
 import { esc, icon, emptyState, initials, pctText, num1, plural, streakShort, fmtDate, fmtDateShortY, openSheet, closeSheet, confirmDialog, toast, scoreText, reliabilityTag, tile, haptic } from '../ui.js';
 import { wlBar } from '../charts.js';
-import { setsFormHtml, bindSetsForm } from './shared.js';
+import { setsFormHtml, bindSetsForm, categoryFieldHtml, bindCategoryField, tournamentFieldHtml, bindTournamentField, readTournament } from './shared.js';
+import { categories, normName } from '../stats.js';
 
 const hue = (name) => { let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 export const avatar = (name, size = 44) => `<span class="avatar" style="width:${size}px;height:${size}px;--h:${hue(name)}">${esc(initials(name))}</span>`;
@@ -67,7 +68,7 @@ function friendMatchRow(m) {
   return `<button class="fm ${win ? 'win' : 'loss'} ${m.hasScore ? 'scored' : 'unscored'}" data-edit-fm="${m.id}">
     <div class="mc-badge">${win ? 'V' : 'D'}</div>
     <div class="mc-main">
-      <div class="mc-top"><b>${win ? 'Victoire' : 'Défaite'}</b>${m.opponent ? `<span class="muted"> contre ${esc(m.opponent)}</span>` : ''}</div>
+      <div class="mc-top"><b>${win ? 'Victoire' : 'Défaite'}</b>${m.tournamentId ? `<span class="chip chip-trophy">🏆${m.tournamentSession ? ' S' + m.tournamentSession : ''}</span>` : m.category ? `<span class="chip chip-cat">${esc(m.category)}</span>` : ''}${m.opponent ? `<span class="muted"> contre ${esc(m.opponent)}</span>` : ''}</div>
       <div class="mc-sub">${fmtDateShortY(m.date)}${m.notes ? ' · ' + esc(m.notes).slice(0, 40) : ''}</div>
     </div>
     <div class="mc-right">${m.hasScore
@@ -77,12 +78,18 @@ function friendMatchRow(m) {
 }
 
 /* ---------- Fiche d'un ami ---------- */
+const NONE = '__none__';
+let catFilter = 'all';
+let lastFriend = null;
 export const detail = {
   render({ id }) {
+    if (lastFriend !== id) { lastFriend = id; catFilter = 'all'; }
     const f = store.getFriend(id);
     if (!f) return `<section class="page"><header class="page-head"><a class="icon-btn" href="#/friends">${icon('back')}</a><h1>Ami</h1></header><div class="card empty"><h3>Ami introuvable</h3><a class="btn btn-primary" href="#/friends">Retour</a></div></section>`;
     const s = friendSummary(store.friendMatchesOf(id));
-    const hist = [...s.list].reverse();
+    const cats = categories(s.list);
+    const shown = [...s.list].reverse().filter((m) => catFilter === 'all' || (catFilter === NONE ? !normName(m.category) : normName(m.category) === catFilter));
+    const hist = shown;
     return `<section class="page">
       <header class="page-head"><a class="icon-btn" href="#/friends" aria-label="Retour">${icon('back')}</a><h1>${esc(f.name)}</h1>
         <button class="icon-btn" id="rename" aria-label="Renommer">${icon('edit', 20)}</button></header>
@@ -107,7 +114,8 @@ export const detail = {
         <p class="muted small mt">Les résultats sans score comptent pour les victoires, défaites et points ; ils sont exclus des statistiques de sets.</p>
       </div>` : ''}
       <button class="btn btn-primary btn-lg btn-block" id="add-fm">${icon('plus', 20)} Ajouter un résultat</button>
-      ${s.n ? `<div class="section-head"><h2>Historique</h2><span class="muted small"><span class="legend-dot solid"></span>avec score <span class="legend-dot dashed"></span>sans score</span></div>
+      ${s.n ? `${cats.length ? `<div class="chips"><button type="button" class="chip-btn ${catFilter === 'all' ? 'on' : ''}" data-catf="all">Tous</button>${cats.map((c) => `<button type="button" class="chip-btn ${catFilter === c.key ? 'on' : ''}" data-catf="${esc(c.key)}">${esc(c.name)} (${c.n})</button>`).join('')}<button type="button" class="chip-btn ${catFilter === NONE ? 'on' : ''}" data-catf="${NONE}">Sans catégorie</button></div>` : ''}
+      <div class="section-head"><h2>Historique</h2><span class="muted small"><span class="legend-dot solid"></span>avec score <span class="legend-dot dashed"></span>sans score</span></div>
         <div class="stack-sm">${hist.map(friendMatchRow).join('')}</div>` : ''}
       <button class="btn btn-danger-ghost btn-block" id="del-friend">${icon('trash', 18)} Supprimer cet ami</button>
     </section>`;
@@ -120,6 +128,8 @@ export const detail = {
       const em = e.target.closest('[data-edit-fm]');
       if (em) friendMatchSheet(f, store.getFriendMatch(em.dataset.editFm));
       if (e.target.closest('#rename')) friendNameSheet(f);
+      const cf = e.target.closest('[data-catf]');
+      if (cf) { catFilter = cf.dataset.catf; document.dispatchEvent(new Event('ibad:refresh')); }
       if (e.target.closest('#del-friend')) {
         const n = store.friendMatchesOf(id).length;
         const ok = await confirmDialog({ title: `Supprimer ${f.name} ?`, message: `${n ? `Ses <b>${plural(n, 'match', 'matchs')}</b> seront aussi supprimés. ` : ''}Vos propres matchs ne sont pas concernés.`, confirmText: 'Supprimer', danger: true });
@@ -144,6 +154,8 @@ function friendMatchSheet(friend, existing) {
         <label class="field"><span class="field-label">Date</span><input type="date" name="date" value="${m.date}" max="${todayStr()}" required></label>
         <label class="field"><span class="field-label">Adversaire <em>(facultatif)</em></span><input type="text" name="opponent" maxlength="60" value="${esc(m.opponent || '')}" placeholder="Nom"></label>
       </div>
+      ${categoryFieldHtml(m.category || '')}
+      ${tournamentFieldHtml(m.tournamentId || '', m.tournamentSession || null)}
       <details class="score-details" ${hasScore ? 'open' : ''}>
         <summary>Ajouter le score <em>(facultatif)</em></summary>
         <p class="muted small">Score du point de vue de ${esc(friend.name)}. Laissez vide si vous ne le connaissez pas.</p>
@@ -166,6 +178,8 @@ function friendMatchSheet(friend, existing) {
       const radios = [...form.querySelectorAll('[name=result]')];
       let last = null;
       const sets = bindSetsForm(p, { optional: true, strict, onChange: (v) => { last = v; check(); } });
+      const catInput = bindCategoryField(p);
+      bindTournamentField(p, { categoryInput: catInput, getDate: () => form.date.value });
 
       function check() {
         const v = last || sets.validate();
@@ -193,6 +207,8 @@ function friendMatchSheet(friend, existing) {
         const data = {
           friendId: friend.id, date: form.date.value, result,
           opponent: form.opponent.value.trim() || undefined,
+          category: form.category.value.trim() || undefined,
+          ...readTournament(form),
           sets: v.empty ? [] : v.sets,
           notes: form.notes.value.trim() || undefined,
         };

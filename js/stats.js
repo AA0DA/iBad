@@ -453,6 +453,20 @@ export function filterByCategory(list, cat) {
   return list.filter((m) => normName(m.category) === cat);
 }
 
+/* ---------- Tournois ---------- */
+export function sessionInfo(t) {
+  const done = t.sessions.filter((s) => s.done).length;
+  const current = t.sessions.find((s) => !s.done) || null;
+  return { total: t.sessions.length, done, remaining: t.sessions.length - done, current, finished: done === t.sessions.length };
+}
+/** Séance proposée par défaut pour un match joué à `date` */
+export function defaultSession(t, date) {
+  const byDate = t.sessions.find((s) => s.date === date);
+  if (byDate) return byDate.n;
+  const cur = t.sessions.find((s) => !s.done);
+  return (cur || t.sessions[t.sessions.length - 1]).n;
+}
+
 /* ---------- Filtrage ---------- */
 export function filterByPeriod(list, period, today = todayStr()) {
   if (!period || period === 'all') return list;

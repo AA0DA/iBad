@@ -2,16 +2,16 @@
 import * as store from '../store.js';
 import { todayStr, isDateStr, normName, myAgeAt, analyze, categories, DEFAULT_CATEGORIES } from '../stats.js';
 import { esc, icon, toast, haptic } from '../ui.js';
-import { setsFormHtml, bindSetsForm } from './shared.js';
+import { setsFormHtml, bindSetsForm, categoryFieldHtml, bindCategoryField, tournamentFieldHtml, bindTournamentField, readTournament } from './shared.js';
+import { takePreset } from '../preset.js';
 
 export function render({ id }) {
   const s = store.get();
   const editing = id ? store.getMatch(id) : null;
   if (id && !editing) return `<section class="page"><div class="card empty"><h3>Match introuvable</h3><a class="btn btn-primary" href="#/history">Retour à l'historique</a></div></section>`;
-  const m = editing || { type: 'single', date: todayStr(), opponent: '', sets: [] };
+  const preset = editing ? null : takePreset();
+  const m = editing || { type: 'single', date: todayStr(), opponent: '', sets: [], ...(preset ? { category: 'Tournoi', tournamentId: preset.tournamentId, tournamentSession: preset.session } : {}) };
   const names = [...new Map(s.matches.map((x) => [normName(x.opponent), x.opponent])).values()].sort((a, b) => a.localeCompare(b, 'fr'));
-  const cats = categories(s.matches).map((c) => c.name);
-  const suggestions = [...new Map([...DEFAULT_CATEGORIES, ...cats].map((c) => [normName(c), c])).values()];
   return `<section class="page">
     <header class="page-head">
       <a class="icon-btn" href="${editing ? '#/match/' + editing.id : '#/home'}" aria-label="Retour">${icon('back')}</a>
@@ -37,10 +37,8 @@ export function render({ id }) {
             <input name="opponentAge" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="Facultatif" value="${Number.isFinite(m.opponentAge) ? m.opponentAge : ''}"></label>
         </div>
         <div id="age-hint" class="hint"></div>
-        <div class="field"><span class="field-label">Catégorie <em>(facultatif)</em></span>
-          <input name="category" type="text" maxlength="40" placeholder="Tournoi, entraînement…" value="${esc(m.category || '')}" autocomplete="off">
-          <div class="chips cat-chips" id="cat-chips">${suggestions.map((c) => `<button type="button" class="chip-btn" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
-        </div>
+        ${categoryFieldHtml(m.category || '')}
+        ${tournamentFieldHtml(m.tournamentId || '', m.tournamentSession || null)}
       </div>
 
       <div class="card stack">
@@ -113,16 +111,8 @@ export function mount(root, { id }, signal) {
     return problems.length === 0;
   }
 
-  const catInput = form.querySelector('[name=category]');
-  const syncChips = () => root.querySelectorAll('[data-cat]').forEach((b) => b.classList.toggle('on', normName(b.dataset.cat) === normName(catInput.value)));
-  root.querySelector('#cat-chips').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-cat]');
-    if (!b) return;
-    catInput.value = normName(catInput.value) === normName(b.dataset.cat) ? '' : b.dataset.cat;
-    syncChips();
-  }, { signal });
-  catInput.addEventListener('input', syncChips, { signal });
-  syncChips();
+  const catInput = bindCategoryField(root, signal);
+  bindTournamentField(root, { categoryInput: catInput, getDate: () => form.querySelector('[name=date]').value, signal });
   form.addEventListener('input', check, { signal });
   form.addEventListener('change', (e) => {
     if (e.target.name === 'type') {
@@ -144,6 +134,7 @@ export function mount(root, { id }, signal) {
     const data = {
       date, opponent, type, sets: v.sets,
       category: String(f.get('category') || '').trim() || undefined,
+      ...readTournament(form),
       partner: type === 'double' ? String(f.get('partner') || '').trim() || undefined : undefined,
       opponentAge: age === null ? undefined : age,
       notes: String(f.get('notes') || '').trim() || undefined,

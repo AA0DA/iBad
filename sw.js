@@ -1,13 +1,13 @@
 /* Service worker — fonctionnement hors ligne (précache de l'application).
    Tous les chemins sont RELATIFS : compatible avec GitHub Pages (https://user.github.io/depot/).
    Incrémenter VERSION à chaque déploiement pour forcer la mise à jour du cache. */
-const VERSION = 'ibad-v1.0.3';
+const VERSION = 'ibad-v1.0.4';
 const ASSETS = [
   './', './index.html', './manifest.json',
   './css/styles.css',
   './js/app.js', './js/store.js', './js/stats.js', './js/ui.js', './js/charts.js', './js/theme.js',
   './js/views/shared.js', './js/views/home.js', './js/views/add.js', './js/views/history.js',
-  './js/views/stats.js', './js/views/friends.js', './js/views/challenges.js', './js/views/settings.js',
+  './js/views/stats.js', './js/views/friends.js', './js/views/challenges.js', './js/views/settings.js', './js/views/tournament.js', './js/preset.js',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png',
 ];
 

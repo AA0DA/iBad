@@ -5,7 +5,7 @@
   "type": "module",
   "description": "iBad — suivi de performances au badminton (PWA, sans serveur)",
   "scripts": {
-    "test": "node --test tests/stats.test.js",
+    "test": "node --test tests/stats.test.js tests/store.test.js",
     "test:e2e": "node tests/e2e.cjs",
     "serve": "node tests/serve.cjs",
     "icons": "node scripts/make-icons.cjs"

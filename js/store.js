@@ -8,6 +8,8 @@
      matches:       [{ id, date, opponent, partner?, category?, type:'single'|'double',
                        opponentAge?, sets:[{me,opp}], notes?, createdAt, updatedAt }],
      friends:       [{ id, name, createdAt }],
+     tournaments:   [{ id, name, year, sessions:[{ n, date?, done }], createdAt }],
+     (matches et friendMatches portent aussi category?, tournamentId?, tournamentSession?)
      friendMatches: [{ id, friendId, date, result:'win'|'loss', opponent?,
                        sets?:[{me,opp}] (du point de vue de l'ami), notes?, createdAt, updatedAt }],
      meta: { createdAt, lastExport }
@@ -33,7 +35,7 @@ export function emptyState() {
   return {
     app: 'ibad', schema: SCHEMA,
     settings: { theme: 'dark', playerName: '', birthDate: '', age: null, strictScore: true },
-    matches: [], friends: [], friendMatches: [],
+    matches: [], friends: [], friendMatches: [], tournaments: [],
     meta: { createdAt: Date.now(), lastExport: null },
   };
 }
@@ -138,6 +140,30 @@ export function deleteFriendMatch(id) {
   commit();
 }
 
+/* ---------- Tournois (éditions) ---------- */
+export const getTournament = (id) => state.tournaments.find((t) => t.id === id) || null;
+export function addTournament({ name, year, sessions }) {
+  const t = { id: uid(), name: name.trim(), year, sessions, createdAt: Date.now() };
+  state.tournaments.push(t);
+  commit();
+  return t;
+}
+export function updateTournament(id, patch) {
+  const i = state.tournaments.findIndex((t) => t.id === id);
+  if (i < 0) return null;
+  state.tournaments[i] = { ...state.tournaments[i], ...patch, id };
+  commit();
+  return state.tournaments[i];
+}
+/** Supprime un tournoi ; les matchs sont conservés, simplement détachés du tournoi. */
+export function deleteTournament(id) {
+  state.tournaments = state.tournaments.filter((t) => t.id !== id);
+  for (const m of [...state.matches, ...state.friendMatches]) {
+    if (m.tournamentId === id) { delete m.tournamentId; delete m.tournamentSession; }
+  }
+  commit();
+}
+
 /* ---------- Export / import / reset ---------- */
 export function exportData() {
   state.meta.lastExport = Date.now();
@@ -174,13 +200,31 @@ export function normalize(input) {
     return v;
   };
 
+  const tIds = new Map(); // id -> nombre de séances
+  for (const t of Array.isArray(input.tournaments) ? input.tournaments : []) {
+    if (!t || !str(t.name)) continue;
+    const raw = Array.isArray(t.sessions) ? t.sessions.slice(0, 12) : [];
+    const sessions = raw.map((x, i) => ({ n: i + 1, date: x && isDateStr(x.date) ? x.date : undefined, done: !!(x && x.done) }));
+    if (!sessions.length) continue;
+    const year = num(t.year);
+    const id = freshId(t.id);
+    tIds.set(t.id, { id, n: sessions.length });
+    base.tournaments.push({ id, name: str(t.name, 40), year: year && year > 1990 && year < 2200 ? Math.round(year) : new Date().getFullYear(), sessions, createdAt: num(t.createdAt) || Date.now() });
+  }
+  const tLink = (m) => {
+    const t = tIds.get(m.tournamentId);
+    if (!t) return {};
+    const s = num(m.tournamentSession);
+    return { tournamentId: t.id, tournamentSession: s && s >= 1 && s <= t.n ? Math.round(s) : undefined };
+  };
+
   for (const m of Array.isArray(input.matches) ? input.matches : []) {
     if (!m || !isDateStr(m.date) || !str(m.opponent)) { dropped.matches++; continue; }
     const v = validateSets(m.sets, { strict: false });
     if (!v.ok) { dropped.matches++; continue; }
     const oa = num(m.opponentAge);
     base.matches.push({
-      id: freshId(m.id), date: m.date, opponent: str(m.opponent, 60), partner: str(m.partner, 60) || undefined, category: str(m.category, 40) || undefined,
+      id: freshId(m.id), date: m.date, opponent: str(m.opponent, 60), partner: str(m.partner, 60) || undefined, category: str(m.category, 40) || undefined, ...tLink(m),
       type: m.type === 'double' ? 'double' : 'single',
       opponentAge: oa !== null && oa > 0 && oa < 120 ? Math.round(oa) : undefined,
       sets: v.sets, notes: str(m.notes, 1000) || undefined,
@@ -208,7 +252,7 @@ export function normalize(input) {
     }
     base.friendMatches.push({
       id: freshId(m.id), friendId: idMap.get(m.friendId), date: m.date, result: m.result,
-      opponent: str(m.opponent, 60) || undefined, sets, notes: str(m.notes, 1000) || undefined,
+      opponent: str(m.opponent, 60) || undefined, sets, notes: str(m.notes, 1000) || undefined, category: str(m.category, 40) || undefined, ...tLink(m),
       createdAt: num(m.createdAt) || Date.now(), updatedAt: num(m.updatedAt) || Date.now(),
     });
   }
@@ -237,9 +281,11 @@ export function importData(json, mode = 'replace') {
   const { data, dropped } = normalize(json);
   snapshotBackup();
   if (mode === 'merge') {
-    const have = new Set([...state.matches, ...state.friendMatches, ...state.friends].map((x) => x.id));
+    const have = new Set([...state.matches, ...state.friendMatches, ...state.friends, ...state.tournaments].map((x) => x.id));
     let added = { matches: 0, friends: 0, friendMatches: 0 };
     const friendIds = new Set(state.friends.map((f) => f.id));
+    const tHave = new Set(state.tournaments.map((t) => t.id));
+    for (const t of data.tournaments) if (!tHave.has(t.id) && !have.has(t.id)) state.tournaments.push(t);
     for (const f of data.friends) if (!have.has(f.id)) { state.friends.push(f); friendIds.add(f.id); added.friends++; }
     for (const m of data.matches) if (!have.has(m.id)) { state.matches.push(m); added.matches++; }
     for (const m of data.friendMatches) if (!have.has(m.id) && friendIds.has(m.friendId)) { state.friendMatches.push(m); added.friendMatches++; }
@@ -248,7 +294,7 @@ export function importData(json, mode = 'replace') {
   }
   state = data;
   commit();
-  return { dropped, added: { matches: data.matches.length, friends: data.friends.length, friendMatches: data.friendMatches.length } };
+  return { dropped, added: { matches: data.matches.length, tournaments: data.tournaments.length, friends: data.friends.length, friendMatches: data.friendMatches.length } };
 }
 
 export function resetAll() {

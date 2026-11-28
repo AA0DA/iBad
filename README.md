@@ -13,6 +13,8 @@ Application web installable (PWA) pour suivre vos matchs, vos statistiques et ce
   (plus jeunes / plus âgés que moi, tranches d'âge) avec indicateur « échantillon insuffisant » (< 5 matchs). Les données absentes ne sont jamais comptées comme 0.
 - **Amis** : résultats victoire/défaite **sans score obligatoire**, score facultatif (le résultat en est alors déduit), distinction visuelle avec/sans score, stats individuelles.
   Totalement séparés de vos propres statistiques.
+- **Tournoi** : éditions (ex. Tournoi 2026) en N séances (dates facultatives, séances « terminées »), aperçu, bilan par séance, classement du tournoi (moi + amis), liste des matchs. Les matchs (les miens comme ceux des amis) peuvent être rattachés à une séance.
+- **Catégories** : chaque match peut porter une étiquette (Tournoi, Amical, Entraînement ou libre), filtrable dans l'historique, les stats et la fiche d'un ami.
 - **Défis** : niveau personnel, classement (points / % victoires) vous + amis avec avertissements (nombre de matchs inégal, données sans score), 18 badges, records.
 - **Réglages** : âge ou date de naissance, thème sombre (défaut) / clair, règle des 2 points d'écart, export / import JSON (fusion ou remplacement, annulation possible), réinitialisation avec confirmation.
 - **PWA** : manifest, service worker, icônes, plein écran, fonctionne hors ligne après le premier chargement.

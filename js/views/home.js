@@ -4,6 +4,7 @@ import { prepare, summary, cumulative, levelFor, badgeStatus, monthLabel } from 
 import { esc, icon, tile, streakText, pctText, num1, emptyState, formDots, fmtDateShortY, plural } from '../ui.js';
 import { lineChart, donut, enhanceCharts } from '../charts.js';
 import { matchCard } from './shared.js';
+import { sessionInfo } from '../stats.js';
 
 let chartMode = 'count'; // 'count' | 'pct'
 
@@ -75,12 +76,24 @@ export function render() {
     <div class="section-head"><h2>Derniers matchs</h2><a href="#/history" class="link">Tout voir ${icon('right', 16)}</a></div>
     <div class="stack-sm">${recent.map((m) => matchCard(m)).join('')}</div>
 
+${tournamentCard(st, list)}
     <a class="card row-card" href="#/challenges">
       <span class="rc-ic">🏆</span>
       <span class="rc-txt"><b>Défis & badges</b><small>${done} / ${badges.length} badges débloqués</small></span>
       ${icon('right', 18)}
     </a>
   </section>`;
+}
+
+function tournamentCard(st, list) {
+  const t = [...st.tournaments].sort((a, b) => b.year - a.year || b.createdAt - a.createdAt)[0];
+  if (!t) return '';
+  const info = sessionInfo(t);
+  const mine = list.filter((m) => m.tournamentId === t.id);
+  const w = mine.filter((m) => m.win).length;
+  return `<a class="card row-card t-card" href="#/tournament">
+    <span class="rc-ic">🏆</span>
+    <span class="rc-txt"><b>${esc(t.name)} ${t.year}</b><small>${info.finished ? 'Terminé' : `${plural(info.remaining, 'séance')} restante${info.remaining > 1 ? 's' : ''} sur ${info.total}`} · ${mine.length ? `${w} V – ${mine.length - w} D` : 'aucun match'}</small></span>${icon('right', 18)}</a>`;
 }
 
 function evolution(list) {

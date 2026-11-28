@@ -9,6 +9,7 @@ import * as stats from './views/stats.js';
 import * as friends from './views/friends.js';
 import * as challenges from './views/challenges.js';
 import * as settings from './views/settings.js';
+import * as tournament from './views/tournament.js';
 
 /* [motif, vue, onglet actif, rafraîchir quand les données changent ?] */
 const ROUTES = [
@@ -20,6 +21,7 @@ const ROUTES = [
   [/^#\/friends$/, friends.list, 'friends', true],
   [/^#\/friend\/([^/]+)$/, friends.detail, 'friends', true],
   [/^#\/challenges$/, challenges, 'challenges', true],
+  [/^#\/tournament$/, tournament, 'tournament', true],
   [/^#\/settings$/, settings, 'settings', false],
 ];
 
