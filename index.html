@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>iBad — Suivi de badminton</title>
+  <meta name="description" content="Suivez vos matchs, vos statistiques et ceux de vos amis au badminton. Fonctionne hors ligne.">
+  <meta name="theme-color" content="#0A0E13">
+  <meta name="color-scheme" content="dark light">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="iBad">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/styles.css">
+  <script>
+    // Applique le thème avant le premier rendu (évite le flash)
+    try { document.documentElement.dataset.theme = localStorage.getItem('ibad:theme') === 'light' ? 'light' : 'dark'; } catch (e) {}
+  </script>
+</head>
+<body>
+  <div id="app">
+    <nav class="tabbar" aria-label="Navigation principale">
+      <div class="brand" aria-hidden="true"><img src="icons/icon.svg" alt="" width="34" height="34"><span>iBad</span></div>
+      <a href="#/home" data-tab="home"><span data-icon="home"></span><em>Accueil</em></a>
+      <a href="#/history" data-tab="history"><span data-icon="list"></span><em>Matchs</em></a>
+      <a href="#/add" data-tab="add" class="fab" aria-label="Ajouter un match"><span class="fab-btn" data-icon="plus"></span><em>Ajouter</em></a>
+      <a href="#/stats" data-tab="stats"><span data-icon="chart"></span><em>Stats</em></a>
+      <a href="#/friends" data-tab="friends"><span data-icon="users"></span><em>Amis</em></a>
+      <a href="#/challenges" data-tab="challenges" class="desk-only"><span data-icon="award"></span><em>Défis</em></a>
+      <a href="#/settings" data-tab="settings" class="desk-only"><span data-icon="sliders"></span><em>Réglages</em></a>
+    </nav>
+    <main id="view" class="view" tabindex="-1"></main>
+  </div>
+  <div id="sheet" class="sheet" aria-live="polite"></div>
+  <div id="toast" class="toast" aria-live="polite"></div>
+  <noscript><p style="padding:24px;font-family:sans-serif">iBad nécessite JavaScript.</p></noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
