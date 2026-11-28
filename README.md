@@ -7,7 +7,7 @@ Application web installable (PWA) pour suivre vos matchs, vos statistiques et ce
 
 - **Accueil** : victoires/défaites, % de victoires, points (3 / 1), séries, forme récente, niveau, graphique d'évolution interactif.
 - **Ajouter / modifier un match** : adversaire, date, âge (facultatif), simple/double, notes, scores de 2 ou 3 sets
-  (sets à 15 points, 2 points d'écart, prolongation jusqu'à 30). Le résultat est déduit du score, la cohérence est vérifiée avant l'enregistrement.
+  (sets à 15 points, 2 points d'écart, prolongation plafonnée à 21). Le résultat est déduit du score, la cohérence est vérifiée avant l'enregistrement.
 - **Historique** : recherche (insensible aux accents), filtres (résultat, type, période, adversaire), pagination, fiche détaillée, modification, suppression.
 - **Statistiques** : général, mensuel, séries (dont plus longue période sans défaite en séances), sets, adversaires (plus difficiles, bilans), **analyse par âge**
   (plus jeunes / plus âgés que moi, tranches d'âge) avec indicateur « échantillon insuffisant » (< 5 matchs). Les données absentes ne sont jamais comptées comme 0.

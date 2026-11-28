@@ -42,7 +42,7 @@ export function render() {
 
     <div class="card stack">
       <h2 class="card-h">Règles de score</h2>
-      <label class="switch-row"><span>Exiger 2 points d'écart<small>Un set se joue à 15 points, avec 2 points d'écart (16-14, 17-15… jusqu'à 30). Désactivez pour accepter par exemple 15-14.</small></span>
+      <label class="switch-row"><span>Exiger 2 points d'écart<small>Un set se joue à 15 points, avec 2 points d'écart (16-14, 17-15… jusqu'à 21-19 ou 21-20). Désactivez pour accepter par exemple 15-14.</small></span>
         <input type="checkbox" class="switch" id="s-strict" ${s.strictScore ? 'checked' : ''}></label>
     </div>
 

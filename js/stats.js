@@ -8,6 +8,7 @@
 export const WIN_PTS = 3;
 export const LOSS_PTS = 1;
 export const SET_TARGET = 15;
+export const MAX_SET = 21; // plafond de la prolongation
 export const MIN_RELIABLE = 5; // en-dessous : échantillon jugé insuffisant
 
 /* ---------- Dates (toujours en heure locale, jamais en UTC) ---------- */
@@ -60,18 +61,18 @@ function parseScore(v) {
 
 /**
  * Vérifie un set. Retourne un message d'erreur ou null.
- * strict : 15 points, 2 points d'écart, prolongation (16-14, 17-15…) plafonnée à 30.
+ * strict : 15 points, 2 points d'écart, prolongation (16-14, 17-15…) plafonnée à 21 (21-19 ou 21-20).
  */
 export function checkSet(me, opp, strict = true) {
   if (!Number.isInteger(me) || !Number.isInteger(opp) || me < 0 || opp < 0) return 'Scores invalides';
-  if (me > 30 || opp > 30) return 'Score maximum : 30';
+  if (me > MAX_SET || opp > MAX_SET) return `Score maximum : ${MAX_SET}`;
   if (me === opp) return 'Égalité impossible : un set a un vainqueur';
   const w = Math.max(me, opp), l = Math.min(me, opp);
   if (w < SET_TARGET) return `Le vainqueur du set doit avoir au moins ${SET_TARGET} points`;
   if (strict) {
     if (w === SET_TARGET && l > SET_TARGET - 2) return `À ${w}-${l}, il faut 2 points d'écart (prolongation : 16-14, 17-15…)`;
-    if (w > SET_TARGET && w < 30 && w - l !== 2) return `Au-delà de ${SET_TARGET}, l'écart doit être exactement de 2 points (ex. ${w}-${w - 2})`;
-    if (w === 30 && l < 28) return 'À 30 points, le set est joué jusqu’à 30-28 ou 30-29';
+    if (w > SET_TARGET && w < MAX_SET && w - l !== 2) return `Au-delà de ${SET_TARGET}, l'écart doit être exactement de 2 points (ex. ${w}-${w - 2})`;
+    if (w === MAX_SET && l < MAX_SET - 2) return `À ${MAX_SET} points, le set s’arrête : ${MAX_SET}-${MAX_SET - 2} ou ${MAX_SET}-${MAX_SET - 1}`;
   }
   return null;
 }

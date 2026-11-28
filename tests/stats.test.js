@@ -28,6 +28,10 @@ test('validateSets : scores incohérents', () => {
   assert.equal(S.validateSets([{ me: 15, opp: 14 }, { me: 15, opp: 5 }], { strict: false }).ok, true);
   assert.equal(S.validateSets([{ me: 17, opp: 15 }, { me: 15, opp: 5 }]).ok, true);   // prolongation
   assert.equal(S.validateSets([{ me: 18, opp: 15 }, { me: 15, opp: 5 }]).ok, false);  // écart 3 > 15
+  assert.equal(S.validateSets([{ me: 21, opp: 20 }, { me: 15, opp: 5 }]).ok, true);   // plafond 21
+  assert.equal(S.validateSets([{ me: 21, opp: 19 }, { me: 15, opp: 5 }]).ok, true);
+  assert.equal(S.validateSets([{ me: 22, opp: 20 }, { me: 15, opp: 5 }]).ok, false);  // > 21
+  assert.equal(S.validateSets([{ me: 21, opp: 18 }, { me: 15, opp: 5 }]).ok, false);
   assert.equal(S.validateSets([{ me: '', opp: 10 }, { me: 15, opp: 5 }]).ok, false);
   assert.equal(S.validateSets([{ me: 15.5, opp: 10 }, { me: 15, opp: 5 }]).ok, false);
   assert.equal(S.validateSets([{ me: 15, opp: 10 }, {}, { me: 15, opp: 10 }]).ok, false);
