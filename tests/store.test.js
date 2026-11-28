@@ -31,3 +31,18 @@ test('normalize : ancienne sauvegarde sans tournoi', () => {
   const { data } = normalize({ ...base, matches: [{ id: 'a', date: '2026-11-27', opponent: 'X', sets }] });
   assert.deepEqual(data.tournaments, []); assert.equal(data.matches.length, 1);
 });
+
+test('normalize : identifiants dangereux (XSS) remplacés par des ids sûrs', () => {
+  const evil = '"><img src=x onerror=alert(1)>';
+  const { data } = normalize({
+    ...base,
+    friends: [{ id: evil, name: 'Al' }],
+    matches: [{ id: evil, date: '2026-11-27', opponent: 'X', sets }, { id: 'a'.repeat(200), date: '2026-11-28', opponent: 'Y', sets }],
+    friendMatches: [{ id: 'ok-1_', friendId: evil, date: '2026-11-27', result: 'win' }],
+  });
+  const ids = [...data.matches, ...data.friends, ...data.friendMatches].map((x) => x.id);
+  for (const id of ids) assert.match(id, /^[A-Za-z0-9_-]{1,64}$/);
+  assert.equal(data.friendMatches.length, 1); // le lien ami -> match reste cohérent
+  assert.equal(data.friendMatches[0].friendId, data.friends[0].id);
+  assert.equal(data.friendMatches[0].id, 'ok-1_');
+});

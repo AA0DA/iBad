@@ -171,6 +171,8 @@ export function exportData() {
   return { ...state, exportedAt: new Date().toISOString() };
 }
 
+/** Identifiants autorisés : jamais de caractères HTML / de navigation (défense contre le XSS par import). */
+const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
 const str = (v, max = 200) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const num = (v) => (v === null || v === '' || v === undefined ? null : Number.isFinite(Number(v)) ? Number(v) : null);
 
@@ -195,7 +197,7 @@ export function normalize(input) {
   };
   const ids = new Set();
   const freshId = (id) => {
-    let v = typeof id === 'string' && id && !ids.has(id) ? id : uid();
+    let v = typeof id === 'string' && SAFE_ID.test(id) && !ids.has(id) ? id : uid();
     ids.add(v);
     return v;
   };

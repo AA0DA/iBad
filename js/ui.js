@@ -105,7 +105,7 @@ export function closeSheet(silent = false) {
   if (!silent) setTimeout(() => { if (!root.classList.contains('open')) root.innerHTML = ''; }, 260);
 }
 
-/** Boîte de confirmation → Promise<boolean> */
+/** Boîte de confirmation → Promise<boolean>. `message` est du HTML de confiance : y échapper (esc) toute donnée utilisateur. */
 export function confirmDialog({ title, message, confirmText = 'Confirmer', danger = false, cancelText = 'Annuler' }) {
   return new Promise((resolve) => {
     let result = false;

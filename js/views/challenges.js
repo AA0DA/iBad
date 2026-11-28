@@ -21,7 +21,7 @@ function entries() {
     const s = friendSummary(fm);
     out.push({
       id: f.id, me: false, name: f.name, n: s.n, w: s.w, l: s.l, points: s.points, winPct: s.winPct,
-      withScore: s.withScore, withoutScore: s.withoutScore, complete: s.complete, href: `#/friend/${f.id}`,
+      withScore: s.withScore, withoutScore: s.withoutScore, complete: s.complete, href: `#/friend/${encodeURIComponent(f.id)}`,
     });
   }
   return out;
@@ -34,7 +34,7 @@ function rankRow(e, rank, maxN) {
     ? '<span class="chip chip-score">Données complètes</span>'
     : `<span class="chip chip-dashed">${e.withoutScore} sans score</span>`;
   const less = e.n > 0 && maxN > e.n ? `<span class="chip chip-warn">${maxN - e.n} match${maxN - e.n > 1 ? 's' : ''} de moins</span>` : '';
-  return `<a class="rank-row ${e.me ? 'me' : ''}" href="${e.href}">
+  return `<a class="rank-row ${e.me ? 'me' : ''}" href="${esc(e.href)}">
     <span class="rk">${rank === null ? '–' : medal}</span>
     ${avatar(e.name, 40)}
     <span class="rk-main">

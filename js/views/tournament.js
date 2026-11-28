@@ -96,7 +96,7 @@ function rankingTab(t) {
     let arr = fm.filter((m) => m.friendId === id);
     if (F.scored) arr = arr.filter((m) => Array.isArray(m.sets) && m.sets.length);
     const s = friendSummary(arr);
-    list.push({ id, me: false, name: f.name, n: s.n, w: s.w, l: s.l, points: s.points, winPct: s.winPct, withScore: s.withScore, withoutScore: s.withoutScore, complete: s.complete, href: `#/friend/${id}` });
+    list.push({ id, me: false, name: f.name, n: s.n, w: s.w, l: s.l, points: s.points, winPct: s.winPct, withScore: s.withScore, withoutScore: s.withoutScore, complete: s.complete, href: `#/friend/${encodeURIComponent(id)}` });
   }
   const active = list.filter((e) => e.n > 0);
   const maxN = Math.max(0, ...active.map((e) => e.n));
@@ -105,7 +105,7 @@ function rankingTab(t) {
   else { ranked = active.filter((e) => e.n >= MIN_RELIABLE).sort((a, b) => b.winPct - a.winPct || b.n - a.n); unranked = active.filter((e) => e.n < MIN_RELIABLE); }
   const row = (e, rank) => {
     const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : rank ?? '–';
-    return `<a class="rank-row ${e.me ? 'me' : ''}" href="${e.href}"><span class="rk">${medal}</span>${avatar(e.name, 40)}
+    return `<a class="rank-row ${e.me ? 'me' : ''}" href="${esc(e.href)}"><span class="rk">${medal}</span>${avatar(e.name, 40)}
       <span class="rk-main"><span class="rk-name">${esc(e.name)}${e.me ? ' <span class="chip chip-me">Moi</span>' : ''}</span>
         <span class="rk-sub">${plural(e.n, 'match', 'matchs')} · ${e.w} V – ${e.l} D · ${num1(e.points / e.n)} pt/match</span>
         <span class="rk-tags">${e.complete ? '<span class="chip chip-score">Données complètes</span>' : `<span class="chip chip-dashed">${e.withoutScore} sans score</span>`}${maxN > e.n ? `<span class="chip chip-warn">${maxN - e.n} match${maxN - e.n > 1 ? 's' : ''} de moins</span>` : ''}</span></span>

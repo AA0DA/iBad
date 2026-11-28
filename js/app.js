@@ -1,7 +1,7 @@
 /* app.js — routeur (hash) + initialisation */
 import * as store from './store.js';
 import { applyTheme } from './theme.js';
-import { toast, closeSheet, icon } from './ui.js';
+import { toast, closeSheet, icon, esc } from './ui.js';
 import * as home from './views/home.js';
 import * as add from './views/add.js';
 import * as history from './views/history.js';
@@ -49,7 +49,7 @@ function render({ keepScroll = false } = {}) {
     mod.mount && mod.mount(view, params, ctrl.signal);
   } catch (err) {
     console.error(err);
-    view.innerHTML = `<section class="page"><div class="card empty"><h3>Oups, une erreur est survenue</h3><p class="muted">${String(err.message || err)}</p><a class="btn btn-primary" href="#/home">Accueil</a></div></section>`;
+    view.innerHTML = `<section class="page"><div class="card empty"><h3>Oups, une erreur est survenue</h3><p class="muted">${esc(String(err.message || err))}</p><a class="btn btn-primary" href="#/home">Accueil</a></div></section>`;
   }
   document.querySelectorAll('.tabbar [data-tab]').forEach((a) => {
     const on = a.dataset.tab === tab;

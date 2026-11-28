@@ -87,7 +87,7 @@ export function bindSetsForm(root, { optional = false, strict = true, onChange }
 export function matchCard(m, { link = true } = {}) {
   const win = m.win;
   const tag = link ? 'a' : 'div';
-  const href = link ? `href="#/match/${m.id}"` : '';
+  const href = link ? `href="#/match/${esc(m.id)}"` : '';
   return `<${tag} class="match-card ${win ? 'win' : 'loss'}" ${href}>
     <div class="mc-badge">${win ? 'V' : 'D'}</div>
     <div class="mc-main">
@@ -130,7 +130,7 @@ export function tournamentFieldHtml(value = '', session = null) {
   if (!ts.length) return `<div class="field tournament-field"><span class="field-label">Tournoi <em>(facultatif)</em></span><a class="btn btn-ghost btn-sm" href="#/tournament">🏆 Créer un tournoi (ex. édition 2026)</a></div>`;
   const t = ts.find((x) => x.id === value);
   return `<div class="field tournament-field"><span class="field-label">Tournoi <em>(facultatif)</em></span>
-    <select name="tournamentId"><option value="">Aucun</option>${ts.map((x) => `<option value="${x.id}" ${x.id === value ? 'selected' : ''}>🏆 ${esc(x.name)} ${x.year}</option>`).join('')}</select>
+    <select name="tournamentId"><option value="">Aucun</option>${ts.map((x) => `<option value="${esc(x.id)}" ${x.id === value ? 'selected' : ''}>🏆 ${esc(x.name)} ${x.year}</option>`).join('')}</select>
     <div class="chips" data-session-chips ${t ? '' : 'hidden'}>${t ? sessionChips(t, session) : ''}</div>
     <input type="hidden" name="tournamentSession" value="${session ?? ''}">
   </div>`;
