@@ -87,7 +87,7 @@ function body() {
       ${tile({ label: 'Meilleure série V', value: s.bestWin })}
       ${tile({ label: 'Pire série D', value: s.bestLoss })}
     </div>
-    <div class="kv mt"><span>Plus longue période sans défaite</span><b>${s.unbeaten ? `${plural(s.unbeaten.days, 'jour')}` : '—'}</b></div>
+    <div class="kv mt"><span>Plus longue période sans défaite</span><b>${s.unbeaten ? plural(s.unbeaten.sessions, 'séance') : '—'}</b></div>
     ${s.unbeaten ? `<p class="muted small">${plural(s.unbeaten.matches, 'victoire')} du ${fmtDateShortY(s.unbeaten.from)} au ${fmtDateShortY(s.unbeaten.to)}${s.unbeaten.ongoing ? ' (en cours)' : ''}.</p>` : ''}
   </div>
 

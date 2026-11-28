@@ -182,33 +182,30 @@ export function streaks(list) {
 }
 
 /**
- * Plus longue période sans défaite : écart (en jours) entre deux défaites
- * (ou depuis le 1er match / jusqu'à la dernière victoire de la série).
+ * Plus longue période sans défaite, comptée en SÉANCES (dates de jeu distinctes).
+ * Une séance est « propre » si aucun match perdu ce jour-là ; on cherche la plus longue
+ * suite de séances propres consécutives (les jours sans jeu n'existent pas : seul le
+ * rythme de jeu compte, ex. un vendredi par semaine).
  */
 export function longestUnbeaten(list) {
-  let best = null;
-  let segStartDate = null; // date de la défaite précédente (ou 1er match)
-  let wins = 0, firstWin = null, lastWin = null;
-  const close = (endDate, ongoing) => {
-    if (wins > 0) {
-      const start = segStartDate || firstWin;
-      const end = endDate || lastWin;
-      const seg = { days: daysBetween(start, end), matches: wins, from: start, to: end, ongoing };
-      if (!best || seg.days > best.days || (seg.days === best.days && seg.matches > best.matches)) best = seg;
-    }
-  };
+  const byDate = new Map();
   for (const m of list) {
-    if (m.win) {
-      if (wins === 0) firstWin = m.date;
-      wins++;
-      lastWin = m.date;
-    } else {
-      close(m.date, false);
-      segStartDate = m.date;
-      wins = 0; firstWin = null; lastWin = null;
-    }
+    if (!byDate.has(m.date)) byDate.set(m.date, { date: m.date, matches: 0, lost: false });
+    const d = byDate.get(m.date);
+    d.matches++;
+    if (!m.win) d.lost = true;
   }
-  close(null, true);
+  const days = [...byDate.values()].sort((a, b) => (a.date < b.date ? -1 : 1));
+  let best = null, cur = null;
+  const close = (ongoing) => {
+    if (cur && (!best || cur.sessions > best.sessions || (cur.sessions === best.sessions && cur.matches > best.matches))) best = { ...cur, ongoing };
+  };
+  days.forEach((d, i) => {
+    if (d.lost) { close(false); cur = null; return; }
+    if (!cur) cur = { sessions: 0, matches: 0, from: d.date, to: d.date };
+    cur.sessions++; cur.matches += d.matches; cur.to = d.date;
+    if (i === days.length - 1) close(true);
+  });
   return best;
 }
 

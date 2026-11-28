@@ -119,7 +119,7 @@ function recordsTab() {
   const rec = (ic, label, value, sub = '') => `<div class="record"><span class="rec-ic">${ic}</span><div class="rec-main"><span class="muted small">${label}</span><b>${value}</b>${sub ? `<span class="muted small">${sub}</span>` : ''}</div></div>`;
   return `<div class="stack-sm">
     ${rec('🔥', 'Meilleure série de victoires', plural(s.bestWin, 'victoire'))}
-    ${s.unbeaten ? rec('🛡️', 'Plus longue période sans défaite', plural(s.unbeaten.days, 'jour'), `${plural(s.unbeaten.matches, 'victoire')} · du ${fmtDateShortY(s.unbeaten.from)} au ${fmtDateShortY(s.unbeaten.to)}`) : ''}
+    ${s.unbeaten ? rec('🛡️', 'Plus longue période sans défaite', plural(s.unbeaten.sessions, 'séance'), `${plural(s.unbeaten.matches, 'victoire')} · du ${fmtDateShortY(s.unbeaten.from)} au ${fmtDateShortY(s.unbeaten.to)}`) : ''}
     ${r.bigMargin ? rec('💥', 'Plus large victoire en un set', r.bigMargin.score, `contre ${esc(r.bigMargin.m.opponent)} · ${fmtDateShortY(r.bigMargin.m.date)}`) : ''}
     ${r.longestSet ? rec('⏱️', 'Set le plus long', `${r.longestSet.score}`, `${r.longestSet.total} points · ${esc(r.longestSet.m.opponent)}`) : ''}
     ${r.mostPts ? rec('🏸', 'Match le plus disputé', `${r.mostPts.total} points échangés`, `contre ${esc(r.mostPts.m.opponent)} · ${fmtDateShortY(r.mostPts.m.date)}`) : ''}

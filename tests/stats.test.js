@@ -64,10 +64,14 @@ test('summary : liste vide ne produit pas de zéros trompeurs', () => {
   const s = S.summary([]);
   assert.equal(s.winPct, null); assert.equal(s.avgPoints, null); assert.equal(s.setPct, null); assert.equal(s.avgFor, null);
 });
-test('séries et période sans défaite', () => {
+test('plus longue période sans défaite, en séances', () => {
+  // séances : 10/01 (V), 17/01 (D), 03/02 (V+V), 10/02 (V), 11/02 (V) → 3 séances propres en cours
   const u = S.longestUnbeaten(list);
-  // défaite le 17/01 → prochaine période : 17/01 → 11/02 (dernière victoire, en cours)
-  assert.equal(u.matches, 3); assert.equal(u.from, '2026-01-17'); assert.equal(u.to, '2026-02-11'); assert.equal(u.days, 25); assert.equal(u.ongoing, true);
+  assert.equal(u.sessions, 3); assert.equal(u.matches, 3); assert.equal(u.from, '2026-02-03'); assert.equal(u.to, '2026-02-11'); assert.equal(u.ongoing, true);
+  // une défaite dans une séance l'exclut même si on y a aussi gagné
+  const mixed = S.prepare([mk('1', '2026-03-06', 'A', [[15, 1], [15, 1]]), mk('2', '2026-03-06', 'B', [[1, 15], [1, 15]]), mk('3', '2026-03-13', 'C', [[15, 1], [15, 1]])]);
+  assert.equal(S.longestUnbeaten(mixed).sessions, 1);
+  assert.equal(S.longestUnbeaten([]), null);
 });
 test('adversaires : regroupement insensible casse/accents/espaces', () => {
   const o = S.opponents(list);
