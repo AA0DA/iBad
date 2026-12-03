@@ -19,15 +19,6 @@ Application web installable (PWA) pour suivre vos matchs, vos statistiques et ce
 - **Réglages** : âge ou date de naissance, thème sombre (défaut) / clair, règle des 2 points d'écart, export / import JSON (fusion ou remplacement, annulation possible), réinitialisation avec confirmation.
 - **PWA** : manifest, service worker, icônes, plein écran, fonctionne hors ligne après le premier chargement.
 
-## Déploiement sur GitHub Pages
-
-1. Le code doit être sur la branche `main`.
-2. Dépôt GitHub → **Settings → Pages → Build and deployment → Deploy from a branch** → branche `main`, dossier `/ (root)`.
-3. L'application est servie sur `https://<utilisateur>.github.io/<depot>/`. Tous les chemins sont relatifs : aucun réglage supplémentaire.
-
-> **Mise à jour** : après modification d'un fichier de l'application, incrémentez `VERSION` dans `sw.js`
-> (sinon les appareils déjà installés gardent l'ancienne version en cache). Un bandeau « Nouvelle version disponible » propose alors de recharger.
-
 ## Installation sur iPhone
 
 Ouvrez l'URL dans **Safari** → bouton **Partager** → **Sur l'écran d'accueil**. L'app s'ouvre en plein écran et fonctionne hors ligne.
